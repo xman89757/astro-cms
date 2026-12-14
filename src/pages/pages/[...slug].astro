@@ -1,0 +1,37 @@
+---
+import { decodeSlug, getEmDashEntry } from "emdash";
+import { PortableText } from "emdash/ui";
+
+const slug = decodeSlug(Astro.params.slug);
+
+if (!slug) {
+  return new Response("Page not found", { status: 404 });
+}
+
+const { entry, error } = await getEmDashEntry("pages", slug);
+
+if (error) throw error;
+
+if (!entry) {
+  return new Response("Page not found", { status: 404 });
+}
+
+const { title, content } = entry.data;
+---
+
+<!doctype html>
+<html lang={Astro.currentLocale ?? "en"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <main>
+      <article>
+        <h1>{title}</h1>
+        {content && <PortableText value={content} />}
+      </article>
+    </main>
+  </body>
+</html>
